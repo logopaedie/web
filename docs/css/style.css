@@ -68,7 +68,80 @@
 
 /*Global Styling*/
 
-@import url("https://fonts.googleapis.com/css?family=Montserrat:200,300,400,500,600,700,800|Open+Sans:300,400,600,700");
+/* Montserrat und Open Sans liegen lokal in ../fonts (Variable Fonts, SIL Open
+   Font License). Es wird bewusst keine Verbindung zu Google Fonts aufgebaut.
+   Die Gewichtsbereiche entsprechen den früher geladenen Schnitten (Montserrat
+   200-800, Open Sans 300/400/600/700), damit die Seite unverändert aussieht. */
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/montserrat-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/montserrat-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 300 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("../fonts/open-sans-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 600 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("../fonts/open-sans-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 300 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("../fonts/open-sans-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 600 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("../fonts/open-sans-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
 body {
   font-size: 15px;
   color: #808080;
@@ -91,6 +164,7 @@ blockquote {
 
 html {
   font-size: 16px;
+  overflow-x: hidden;
 }
 
 ol,
@@ -468,6 +542,7 @@ p {
 
 /*heading Titles */
 
+.heading-title h1,
 .heading-title h2 {
   line-height: 1;
 }
@@ -2309,6 +2384,9 @@ a.dropdown-toggle::after {
   height: 2px;
   width: 100%;
   display: block;
+  /* Ohne Grundfarbe war das Menü-Icon auf dem weißen Header unsichtbar, bis
+     die Seite gescrollt wurde (.fixedmenu). */
+  background: #26313c;
 }
 
 .transparent-bg .sidemenu_btn > span {
@@ -3514,6 +3592,7 @@ iframe {
   overflow: hidden;
   display: table;
   table-layout: fixed;
+  width: calc(100% - 30px);
   margin: 0 15px;
 }
 
@@ -3878,11 +3957,11 @@ iframe {
 
 /*Faq Accordions*/
 
-#accordion .card {
+.accordion-cards .card {
   margin-bottom: 15px;
 }
 
-#accordion .card:last-child {
+.accordion-cards .card:last-child {
   margin-bottom: 0;
 }
 
@@ -4001,7 +4080,7 @@ iframe {
   padding: 2rem 1rem;
   background: #fff;
   text-align: center;
-  height: 370px;
+  min-height: 370px;
   position: relative;
   overflow: hidden;
   z-index: 1;
@@ -6682,6 +6761,7 @@ ul.latest_news li a:focus + span.defaultcolor {
 }
 
 @media (max-width: 1024px) {
+  h1,
   h2 {
     font-size: 2.75rem;
   }
@@ -6694,6 +6774,7 @@ ul.latest_news li a:focus + span.defaultcolor {
 }
 
 @media (max-width: 992px) {
+  h1,
   h2 {
     font-size: 2.5rem;
   }
@@ -6943,4 +7024,67 @@ ul.latest_news li a:focus + span.defaultcolor {
 
 .form-select {
   margin-bottom: 1rem;
+}
+
+/* Kontaktformular: Einwilligung */
+.consent-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+.consent-check input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: #6b6b6b;
+}
+
+.consent-check label {
+  margin: 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Impressum und Datenschutz */
+.legal-text a {
+  overflow-wrap: anywhere;
+}
+
+/* Das Theme zeigt Links wie Fließtext. In Rechtstexten und an der Einwilligung
+   müssen sie als Links erkennbar sein. */
+.legal-text a,
+.consent-check a {
+  text-decoration: underline;
+}
+
+.legal-text h2 {
+  font-size: 1.5rem;
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.legal-text ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.legal-text li {
+  font-size: 14px;
+}
+
+@media (max-width: 992px) {
+  .legal-text li {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 992px) {
+  .consent-check label {
+    font-size: 13px;
+  }
 }

@@ -26,71 +26,74 @@ jQuery(($) => {
   let $root = $("html, body");
   $('[data-toggle="tooltip"]').tooltip();
 
-  //contact us
-  $("#submit_btn1 , #submit_btn").on("click", function () {
-    let userName = $("#name1").val();
-    let userEmail = $("#email1").val();
-    let userMessage = $("#message1").val();
-    let result;
-    if (this.id === "submit_btn") {
-      result = $("#result");
-      userMessage = $("#companyName").val();
-      userName = $("#userName").val();
-      userEmail = $("#email").val();
-    } else {
-      result = $("#result1");
+  // Kontaktformular: per fetch an Web3Forms senden und die Rückmeldung auf der
+  // Seite anzeigen. Ohne JavaScript (oder wenn fetch scheitert) wird das
+  // Formular ganz normal abgeschickt.
+  $("form.getin_form").on("submit", function (event) {
+    let form = this;
+    if (!window.fetch || !window.FormData) {
+      return;
     }
-    //simple validation at client's end
-    let postData, output;
-    let proceed = true;
-    if (userName === "") {
-      proceed = false;
-    }
-    if (userEmail === "") {
-      proceed = false;
-    }
-    if (userMessage === "") {
-      proceed = false;
-    }
-    //everything looks good! proceed...
-    if (proceed) {
-      //data to be sent to server
-      postData = {
-        userName: userName,
-        userEmail: userEmail,
-        userMessage: userMessage,
-      };
-
-      //Ajax post data to server
-      $.post(
-        "contact.php",
-        postData,
-        function (response) {
-          //load json data from server and output message
-          if (response.type === "error") {
-            output =
-              '<div class="alert-danger" style="padding:10px; margin-bottom:25px;">' +
-              response.text +
-              "</div>";
-          } else {
-            output =
-              '<div class="alert-success" style="padding:10px; margin-bottom:25px;">' +
-              response.text +
-              "</div>";
-            //reset values in all input fields
-            $(".getin_form input").val("");
-            $(".getin_form textarea").val("");
-          }
-
-          result.slideUp("fast").html(output).slideDown();
-        },
-        "json"
-      );
-    } else {
-      output =
-        '<div class="alert-danger" style="padding:10px; margin-bottom:25px;">Bitte geben Sie mindestens ihren Namen, ihre Telefonnnummer und eine Nachricht an.</div>';
-      result.slideUp("fast").html(output).slideDown();
-    }
+    event.preventDefault();
+    let result = $("#result1");
+    let button = $(form).find('button[type="submit"]');
+    let showMessage = function (success, text) {
+      let box = $("<div>", {
+        class: success ? "alert-success" : "alert-danger",
+        role: success ? "status" : "alert",
+        text: text,
+      }).css({ padding: "10px", marginBottom: "25px" });
+      result
+        .stop(true, true)
+        .hide()
+        .empty()
+        .append(box)
+        .slideDown(200, function () {
+          // Die Meldung steht am Formularanfang: in den Blick holen.
+          // Screenreader erfahren sie über aria-live am Container.
+          box[0].scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+    };
+    let finish = function (success) {
+      button.prop("disabled", false);
+      if (success) {
+        form.reset();
+        showMessage(
+          true,
+          "Vielen Dank! Ihre Anfrage wurde gesendet. Wir melden uns so bald wie möglich bei Ihnen."
+        );
+      } else {
+        showMessage(
+          false,
+          "Ihre Anfrage konnte leider nicht gesendet werden. Bitte versuchen Sie es erneut oder erreichen Sie uns telefonisch oder per E-Mail."
+        );
+      }
+    };
+    button.prop("disabled", true);
+    fetch(form.action, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: new FormData(form),
+    }).then(
+      function (response) {
+        // Eine Antwort ohne gültiges JSON zählt als Fehler, nicht als
+        // Netzwerkproblem.
+        response
+          .json()
+          .catch(function () {
+            return null;
+          })
+          .then(function (data) {
+            finish(response.ok && !!data && data.success === true);
+          });
+      },
+      function () {
+        // Nur wenn die Anfrage gar nicht zustande kommt (Netzwerkfehler,
+        // blockiert): klassisch absenden.
+        button.prop("disabled", false);
+        form.submit();
+      }
+    );
   });
   /*rating stars*/
   let fadeInStar = () => {
@@ -136,7 +139,7 @@ jQuery(($) => {
 
   /* ----- Back to Top ----- */
   $(body).append(
-    '<a href="#" class="back-top"><i class="fa fa-angle-up"></i></a>'
+    '<a href="#" class="back-top" aria-label="Nach oben"><i class="fa fa-angle-up" aria-hidden="true"></i></a>'
   );
   let amountScrolled = 700;
   let backBtn = $("a.back-top");
@@ -811,6 +814,7 @@ jQuery(($) => {
     padding: 0,
     dots: true,
     nav: false,
+    responsiveBaseElement: document.documentElement,
     responsive: {
       980: {
         items: 2,
@@ -831,6 +835,9 @@ jQuery(($) => {
     loop: true,
     dots: true,
     nav: false,
+    // Breakpoints an der Dokumentbreite ausrichten: window.innerWidth ist auf
+    // Smartphones beim Laden zu groß, dann stünden zwei Karten nebeneinander.
+    responsiveBaseElement: document.documentElement,
     responsive: {
       1280: {
         items: 4,
